@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bloom — Behavioral Wellness</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sage: #7C9E8A;
+    --sage-light: #C8DACE;
+    --sage-pale: #EFF5F1;
+    --sage-dark: #3D5C47;
+    --cream: #FAF7F2;
+    --cream-dark: #F0EBE1;
+    --warm-brown: #8B6F5C;
+    --warm-brown-light: #C4A99A;
+    --text-dark: #2A2A28;
+    --text-mid: #5A5955;
+    --text-muted: #9A9891;
+    --amber: #D4935A;
+    --amber-light: #F2DCC8;
+    --red-soft: #C97070;
+    --red-pale: #F5E5E5;
+    --blue-calm: #6B8FAB;
+    --blue-pale: #E0EBF4;
+    --white: #FFFFFF;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 2px 20px rgba(60,60,50,0.08);
+    --shadow-hover: 0 4px 30px rgba(60,60,50,0.14);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── LAYOUT ── */
+  .app-shell { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 240px;
+    background: var(--white);
+    border-right: 1px solid rgba(124,158,138,0.15);
+    padding: 2rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 10;
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    color: var(--sage-dark);
+    margin-bottom: 0.25rem;
+    letter-spacing: -0.5px;
+  }
+  .logo-sub { font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 2rem; }
+
+  .nav-section { margin-bottom: 1.5rem; }
+  .nav-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 0.5rem; padding-left: 0.5rem; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 0.6rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 0.88rem;
+    color: var(--text-mid);
+    transition: all 0.2s;
+    margin-bottom: 2px;
+    border: none; background: none; width: 100%; text-align: left;
+  }
+  .nav-item:hover { background: var(--sage-pale); color: var(--sage-dark); }
+  .nav-item.active { background: var(--sage-pale); color: var(--sage-dark); font-weight: 500; }
+  .nav-icon { width: 18px; height: 18px; opacity: 0.7; flex-shrink: 0; }
+
+  .crisis-btn {
+    margin-top: auto;
+    background: var(--red-pale);
+    color: var(--red-soft);
+    border: 1px solid rgba(201,112,112,0.25);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .crisis-btn:hover { background: #EED8D8; }
+
+  .main-content {
+    margin-left: 240px;
+    flex: 1;
+    padding: 2rem 2.5rem;
+    max-width: calc(100% - 240px);
+  }
+
+  /* ── VIEWS ── */
+  .view { display: none; animation: fadeIn 0.35s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── TYPOGRAPHY ── */
+  .page-title { font-family: 'DM Serif Display', serif; font-size: 2rem; color: var(--text-dark); margin-bottom: 0.25rem; }
+  .page-subtitle { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 2rem; }
+  h3 { font-size: 1rem; font-weight: 500; color: var(--text-dark); margin-bottom: 0.75rem; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 1.25rem;
+  }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 1.25rem; }
+  .stat-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    box-shadow: var(--shadow);
+  }
+  .stat-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 0.4rem; }
+  .stat-value { font-family: 'DM Serif Display', serif; font-size: 2rem; color: var(--text-dark); }
+  .stat-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.65rem 1.25rem;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+  }
+  .btn-primary { background: var(--sage); color: white; }
+  .btn-primary:hover { background: var(--sage-dark); transform: translateY(-1px); }
+  .btn-outline { background: transparent; color: var(--sage-dark); border: 1px solid var(--sage-light); }
+  .btn-outline:hover { background: var(--sage-pale); }
+  .btn-amber { background: var(--amber); color: white; }
+  .btn-amber:hover { background: #C07840; }
+  .btn-soft { background: var(--sage-pale); color: var(--sage-dark); }
+  .btn-soft:hover { background: var(--sage-light); }
+  .btn-lg { padding: 0.85rem 1.75rem; font-size: 0.95rem; border-radius: var(--radius); }
+
+  /* ── INPUTS ── */
+  input[type="text"], input[type="number"], textarea, select {
+    width: 100%;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--cream-dark);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text-dark);
+    background: var(--cream);
+    outline: none;
+    transition: border 0.2s;
+    margin-bottom: 0.75rem;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--sage); background: white; }
+  textarea { resize: vertical; min-height: 80px; }
+  label { font-size: 0.82rem; color: var(--text-mid); display: block; margin-bottom: 0.3rem; font-weight: 500; }
+
+  /* ── RANGE SLIDER ── */
+  .slider-wrap { margin-bottom: 1rem; }
+  input[type="range"] {
+    width: 100%; -webkit-appearance: none; height: 4px;
+    background: var(--cream-dark); border-radius: 2px; border: none; padding: 0; margin: 0.5rem 0;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px;
+    background: var(--sage); border-radius: 50%; cursor: pointer;
+    border: 3px solid white; box-shadow: 0 0 0 1px var(--sage-light);
+  }
+
+  /* ── TAGS / PILLS ── */
+  .pill {
+    display: inline-flex; align-items: center;
+    padding: 0.3rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    margin: 3px;
+    transition: all 0.15s;
+    border: 1px solid transparent;
+  }
+  .pill-sage { background: var(--sage-pale); color: var(--sage-dark); border-color: var(--sage-light); }
+  .pill-sage:hover, .pill-sage.selected { background: var(--sage); color: white; border-color: var(--sage); }
+  .pill-amber { background: var(--amber-light); color: #7A4820; border-color: rgba(212,147,90,0.3); }
+  .pill-amber:hover, .pill-amber.selected { background: var(--amber); color: white; }
+  .pill-blue { background: var(--blue-pale); color: #2E5570; border-color: rgba(107,143,171,0.3); }
+  .pill-blue:hover, .pill-blue.selected { background: var(--blue-calm); color: white; }
+
+  /* ── RISK BADGE ── */
+  .risk-badge {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.4rem 0.9rem; border-radius: 20px; font-size: 0.82rem; font-weight: 500;
+  }
+  .risk-low { background: #EAF5EE; color: #2D6E44; }
+  .risk-medium { background: var(--amber-light); color: #7A4820; }
+  .risk-high { background: var(--red-pale); color: #8B3333; }
+  .risk-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .risk-low .risk-dot { background: #2D6E44; }
+  .risk-medium .risk-dot { background: var(--amber); }
+  .risk-high .risk-dot { background: var(--red-soft); }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar { background: var(--cream-dark); border-radius: 4px; height: 6px; overflow: hidden; margin: 0.5rem 0; }
+  .progress-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+  .fill-sage { background: var(--sage); }
+  .fill-amber { background: var(--amber); }
+
+  /* ── BREATHING CIRCLE ── */
+  #breathe-circle {
+    width: 160px; height: 160px; border-radius: 50%;
+    background: radial-gradient(circle, var(--sage-light) 0%, var(--sage-pale) 100%);
+    display: flex; align-items: center; justify-content: center;
+    margin: 1.5rem auto;
+    font-family: 'DM Serif Display', serif;
+    font-size: 1rem; color: var(--sage-dark);
+    transition: transform 4s ease, background 4s ease;
+    border: 2px solid var(--sage-light);
+    cursor: pointer;
+    user-select: none;
+  }
+  #breathe-circle.inhale { transform: scale(1.4); background: radial-gradient(circle, #A8CBB5 0%, var(--sage-light) 100%); }
+  #breathe-circle.exhale { transform: scale(0.85); background: radial-gradient(circle, var(--sage-pale) 0%, #E5F0E8 100%); }
+
+  /* ── EMOTION GRID ── */
+  .emotion-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1rem; }
+  .emotion-btn {
+    padding: 0.6rem 0.4rem; border-radius: var(--radius-sm);
+    background: var(--cream); border: 1px solid var(--cream-dark);
+    font-size: 0.78rem; color: var(--text-mid); cursor: pointer;
+    text-align: center; transition: all 0.15s;
+  }
+  .emotion-btn:hover { border-color: var(--sage-light); background: var(--sage-pale); color: var(--sage-dark); }
+  .emotion-btn.selected { background: var(--sage-pale); border-color: var(--sage); color: var(--sage-dark); font-weight: 500; }
+
+  /* ── TIMELINE BAR ── */
+  .meal-timeline { display: flex; gap: 8px; margin: 1rem 0; align-items: center; flex-wrap: wrap; }
+  .meal-slot {
+    flex: 1; min-width: 70px; padding: 0.75rem 0.5rem;
+    border-radius: var(--radius-sm); border: 1.5px dashed var(--cream-dark);
+    text-align: center; font-size: 0.75rem; color: var(--text-muted); cursor: pointer;
+    transition: all 0.2s;
+  }
+  .meal-slot.logged { border-style: solid; border-color: var(--sage-light); background: var(--sage-pale); color: var(--sage-dark); font-weight: 500; }
+  .meal-slot:hover:not(.logged) { border-color: var(--sage-light); color: var(--sage-dark); }
+
+  /* ── CRISIS OVERLAY ── */
+  #crisis-overlay {
+    display: none; position: fixed; inset: 0; z-index: 1000;
+    background: rgba(61,92,71,0.97); color: white;
+    flex-direction: column; align-items: center; justify-content: center;
+    padding: 2rem; text-align: center;
+  }
+  #crisis-overlay.open { display: flex; animation: fadeIn 0.3s ease; }
+  .crisis-title { font-family: 'DM Serif Display', serif; font-size: 2.2rem; margin-bottom: 0.5rem; }
+  .crisis-step { background: rgba(255,255,255,0.12); border-radius: var(--radius); padding: 1.25rem 1.75rem; margin: 0.75rem 0; font-size: 0.95rem; line-height: 1.7; max-width: 520px; }
+  .crisis-close { margin-top: 1.5rem; background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3); }
+
+  /* ── JOURNAL ENTRY ── */
+  .journal-entry { border-left: 3px solid var(--sage-light); padding-left: 1rem; margin-bottom: 1.25rem; }
+  .journal-date { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem; }
+  .journal-text { font-size: 0.88rem; color: var(--text-mid); line-height: 1.6; }
+
+  /* ── STRATEGY CARD ── */
+  .strategy-card {
+    background: var(--sage-pale); border: 1px solid var(--sage-light);
+    border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 0.75rem;
+  }
+  .strategy-if { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sage-dark); margin-bottom: 0.25rem; }
+  .strategy-then { font-size: 0.9rem; color: var(--text-dark); }
+
+  /* ── IDENTITY AFFIRMATION ── */
+  .affirmation-card {
+    background: linear-gradient(135deg, var(--sage-dark) 0%, #2E5C3A 100%);
+    border-radius: var(--radius); padding: 1.75rem;
+    color: white; text-align: center; margin-bottom: 1.25rem;
+  }
+  .affirmation-quote { font-family: 'DM Serif Display', serif; font-size: 1.3rem; font-style: italic; line-height: 1.5; margin-bottom: 0.75rem; }
+  .affirmation-sub { font-size: 0.82rem; opacity: 0.75; }
+
+  /* ── FEAR FOOD LADDER ── */
+  .ladder-item {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 0.75rem 1rem; border-radius: var(--radius-sm);
+    margin-bottom: 6px; cursor: pointer; transition: all 0.2s;
+    border: 1px solid var(--cream-dark);
+  }
+  .ladder-item:hover { border-color: var(--sage-light); background: var(--sage-pale); }
+  .ladder-item.done { background: var(--sage-pale); border-color: var(--sage-light); }
+  .ladder-level { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 500; flex-shrink: 0; }
+  .level-easy { background: #EAF5EE; color: #2D6E44; }
+  .level-med { background: var(--amber-light); color: #7A4820; }
+  .level-hard { background: var(--red-pale); color: #8B3333; }
+
+  /* ── WEEKLY CHART ── */
+  .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 100px; margin: 1rem 0 0.5rem; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bar { width: 100%; border-radius: 4px 4px 0 0; transition: height 0.5s ease; min-height: 4px; }
+  .bar-label { font-size: 0.68rem; color: var(--text-muted); }
+
+  /* ── NOTIFICATION DOT ── */
+  .dot-badge { width: 7px; height: 7px; background: var(--amber); border-radius: 50%; display: inline-block; margin-left: 4px; flex-shrink: 0; }
+
+  /* ── DIVIDER ── */
+  .divider { height: 1px; background: var(--cream-dark); margin: 1.25rem 0; }
+
+  /* ── INSIGHT ROW ── */
+  .insight-row { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.9rem; border-radius: var(--radius-sm); background: var(--cream); margin-bottom: 0.5rem; }
+  .insight-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--sage-pale); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .insight-text { font-size: 0.85rem; color: var(--text-mid); line-height: 1.55; }
+  .insight-text strong { color: var(--text-dark); }
+
+  /* ── MOBILE ── */
+  @media (max-width: 768px) {
+    .sidebar { width: 100%; height: auto; position: relative; padding: 1rem; flex-direction: row; flex-wrap: wrap; gap: 0.5rem; border-right: none; border-bottom: 1px solid rgba(124,158,138,0.15); }
+    .main-content { margin-left: 0; padding: 1rem; max-width: 100%; }
+    .logo, .logo-sub { display: block; width: 100%; }
+    .nav-section { display: flex; gap: 4px; flex-wrap: wrap; }
+    .nav-label { display: none; }
+    .nav-item { font-size: 0.75rem; padding: 0.4rem 0.6rem; }
+    .crisis-btn { width: auto; }
+    .emotion-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="logo">Bloom</div>
+    <div class="logo-sub">Behavioral Wellness</div>
+
+    <div class="nav-section">
+      <div class="nav-label">Daily</div>
+      <button class="nav-item active" onclick="showView('home')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+        Home
+      </button>
+      <button class="nav-item" onclick="showView('checkin')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+        Check-in
+      </button>
+      <button class="nav-item" onclick="showView('urge')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+        Urge Interrupt
+      </button>
+      <button class="nav-item" onclick="showView('meals')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 2l1.5 15h15L21 2"/><path d="M8 2s0 4-2 6"/><path d="M16 2s0 4 2 6"/><path d="M12 2v8"/></svg>
+        Meals
+      </button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Rewiring</div>
+      <button class="nav-item" onclick="showView('identity')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+        Identity
+      </button>
+      <button class="nav-item" onclick="showView('strategies')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9,11 12,14 22,4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        If–Then Plans
+      </button>
+      <button class="nav-item" onclick="showView('fearfood')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0112 2a8 8 0 018 8.2c0 7.3-8 11.8-8 11.8z"/></svg>
+        Food Freedom
+      </button>
+      <button class="nav-item" onclick="showView('nervous')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        Nervous System
+      </button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Insights</div>
+      <button class="nav-item" onclick="showView('journal')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Micro Journal
+      </button>
+      <button class="nav-item" onclick="showView('progress')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Progress
+      </button>
+      <button class="nav-item" onclick="showView('playbook')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+        My Playbook
+      </button>
+      <button class="nav-item" onclick="showView('recovery')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23,4 23,10 17,10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+        Recovery
+      </button>
+    </div>
+
+    <button class="crisis-btn" onclick="openCrisis()">Need help right now</button>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- ══════════════════════════════ HOME ══════════════════════════════ -->
+    <div id="view-home" class="view active">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; margin-bottom:2rem;">
+        <div>
+          <div class="page-title" id="home-greeting">Good morning</div>
+          <div class="page-subtitle" id="home-date"></div>
+        </div>
+        <div id="risk-display"></div>
+      </div>
+
+      <!-- Quick stats -->
+      <div class="card-grid">
+        <div class="stat-card">
+          <div class="stat-label">Streak</div>
+          <div class="stat-value" id="stat-streak">0</div>
+          <div class="stat-sub">days of check-ins</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Urges resisted</div>
+          <div class="stat-value" id="stat-urges">0</div>
+          <div class="stat-sub">this week</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Meals logged</div>
+          <div class="stat-value" id="stat-meals">0</div>
+          <div class="stat-sub">today</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Identity actions</div>
+          <div class="stat-value" id="stat-identity">0</div>
+          <div class="stat-sub">this week</div>
+        </div>
+      </div>
+
+      <!-- AI coaching message -->
+      <div class="card" style="border-left: 4px solid var(--sage);">
+        <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-muted); margin-bottom:0.5rem;">Your Coach Says</div>
+        <p id="coach-message" style="font-size:0.95rem; color:var(--text-mid); line-height:1.7; font-style:italic;"></p>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="card">
+        <h3>Quick actions</h3>
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="showView('checkin')">Daily check-in</button>
+          <button class="btn btn-outline" onclick="showView('urge')">I feel an urge</button>
+          <button class="btn btn-soft" onclick="showView('nervous')">Reset nervous system</button>
+          <button class="btn btn-soft" onclick="showView('meals')">Log a meal</button>
+        </div>
+      </div>
+
+      <!-- Weekend protection banner (shown Fri-Sun) -->
+      <div id="weekend-banner" class="card" style="display:none; background:var(--amber-light); border:1px solid rgba(212,147,90,0.3);">
+        <h3 style="color:#7A4820;">Weekend support mode is on</h3>
+        <p style="font-size:0.87rem; color:#7A4820; line-height:1.6; margin-bottom:0.75rem;">Weekends are when patterns shift. Your environment and routine change — that's normal. A few small anchors go a long way.</p>
+        <button class="btn btn-amber" onclick="showView('strategies')">Review my if–then plans</button>
+      </div>
+
+      <!-- Weekly pattern chart -->
+      <div class="card">
+        <h3>This week's rhythm</h3>
+        <div class="bar-chart" id="week-chart"></div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:0.75rem;">
+          <span style="font-size:0.75rem; color:var(--text-muted); display:flex; align-items:center; gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:var(--sage);display:inline-block;"></span>Check-ins</span>
+          <span style="font-size:0.75rem; color:var(--text-muted); display:flex; align-items:center; gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:var(--amber-light);border:1px solid var(--amber);display:inline-block;"></span>Urge logged</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════ CHECK-IN ══════════════════════════════ -->
+    <div id="view-checkin" class="view">
+      <div class="page-title">Daily check-in</div>
+      <div class="page-subtitle">Takes about 2 minutes. No judgment, just awareness.</div>
+
+      <div class="card">
+        <h3>How are you feeling right now?</h3>
+        <div class="emotion-grid" id="emotion-grid">
+          <div class="emotion-btn" onclick="selectEmotion(this)">Calm</div>
+          <div class="emotion-btn" onclick="selectEmotion(this)">Anxious</div>
+          <div class="emotion-btn" onclick="selectEmotion(this)">Tired</div>
+          <div class="emotion-btn" onclick="selectEmotion(this)">Energised</div>
+          <div class="emotion-btn" onclick="selectEmotion(this)">Stressed</div>
+          <div class="emotion-btn" onclick="selectEmotion(this)">Numb</div>
+          <div class="emotion-btn" onclick="selectEmotion(this)">Content</div>
+          <div class="emotion-btn" onclick="selectEmotion(this)">Restless</div>
+          <div class="emotion-btn" onclick="selectEmotion(this)">Bored</div>
+          <div class="emotion-btn" onclick="selectEmotion(this)">Overwhelmed</div>
+          <div class="emotion-btn" onclick="selectEmotion(this)">Lonely</div>
+          <div class="emotion-btn" onclick="selectEmotion(this)">Proud</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Hunger level right now</h3>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.75rem;">1 = not hungry at all · 10 = extremely hungry</p>
+        <div class="slider-wrap">
+          <input type="range" min="1" max="10" value="5" id="hunger-slider" oninput="updateSlider('hunger','hunger-slider')">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.78rem; color:var(--text-muted);">Not hungry</span>
+            <span style="font-size:1.1rem; font-weight:500; color:var(--sage-dark);" id="hunger-display">5</span>
+            <span style="font-size:0.78rem; color:var(--text-muted);">Very hungry</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Urge to eat beyond hunger</h3>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.75rem;">1 = none · 10 = strong urge</p>
+        <div class="slider-wrap">
+          <input type="range" min="1" max="10" value="3" id="urge-slider" oninput="updateSlider('urge','urge-slider')">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.78rem; color:var(--text-muted);">None</span>
+            <span style="font-size:1.1rem; font-weight:500; color:var(--sage-dark);" id="urge-display">3</span>
+            <span style="font-size:0.78rem; color:var(--text-muted);">Strong urge</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>How was your sleep last night?</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;" id="sleep-options">
+          <span class="pill pill-blue" onclick="selectPill(this,'sleep')">Under 5h</span>
+          <span class="pill pill-blue" onclick="selectPill(this,'sleep')">5–6h</span>
+          <span class="pill pill-blue" onclick="selectPill(this,'sleep')">7–8h</span>
+          <span class="pill pill-blue" onclick="selectPill(this,'sleep')">8h+</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Stress level today</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;" id="stress-options">
+          <span class="pill pill-sage" onclick="selectPill(this,'stress')">Low</span>
+          <span class="pill pill-sage" onclick="selectPill(this,'stress')">Moderate</span>
+          <span class="pill pill-sage" onclick="selectPill(this,'stress')">High</span>
+          <span class="pill pill-sage" onclick="selectPill(this,'stress')">Overwhelming</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Anything else? (optional)</h3>
+        <textarea id="checkin-notes" placeholder="What's going on for you today..."></textarea>
+        <button class="btn btn-primary btn-lg" onclick="submitCheckin()" style="width:100%;">Complete check-in</button>
+      </div>
+
+      <div id="checkin-feedback" class="card" style="display:none; border-left:4px solid var(--sage);">
+        <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-muted); margin-bottom:0.5rem;">Your check-in summary</div>
+        <div id="risk-result" style="margin-bottom:0.75rem;"></div>
+        <p id="checkin-advice" style="font-size:0.9rem; color:var(--text-mid); line-height:1.7;"></p>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════ URGE INTERRUPT ══════════════════════════════ -->
+    <div id="view-urge" class="view">
+      <div class="page-title">Urge interrupt</div>
+      <div class="page-subtitle">You noticed the urge. That's already the first step.</div>
+
+      <div class="card" style="text-align:center;">
+        <h3>4-7-8 Breathing</h3>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.5rem;">The urge will peak and pass. Use your breath to give it space.</p>
+        <div id="breathe-circle" onclick="startBreathing()">Tap to start</div>
+        <p id="breathe-instruction" style="font-size:0.85rem; color:var(--text-muted); min-height:1.5em;"></p>
+        <p id="breathe-timer" style="font-size:0.78rem; color:var(--text-muted);"></p>
+      </div>
+
+      <div class="card">
+        <h3>What's driving this?</h3>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.75rem;">Identifying the trigger separates you from the automatic response.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;" id="trigger-options">
+          <span class="pill pill-amber" onclick="selectPill(this,'trigger')">Stress / anxiety</span>
+          <span class="pill pill-amber" onclick="selectPill(this,'trigger')">Tiredness</span>
+          <span class="pill pill-amber" onclick="selectPill(this,'trigger')">Boredom</span>
+          <span class="pill pill-amber" onclick="selectPill(this,'trigger')">Loneliness</span>
+          <span class="pill pill-amber" onclick="selectPill(this,'trigger')">Anger</span>
+          <span class="pill pill-amber" onclick="selectPill(this,'trigger')">Habit / routine</span>
+          <span class="pill pill-amber" onclick="selectPill(this,'trigger')">Seeing / smelling food</span>
+          <span class="pill pill-amber" onclick="selectPill(this,'trigger')">Actually hungry</span>
+          <span class="pill pill-amber" onclick="selectPill(this,'trigger')">Not sure</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>What do you actually need right now?</h3>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.75rem;">Food sometimes fills a different gap. What would really help?</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;" id="need-options">
+          <span class="pill pill-sage" onclick="selectPill(this,'need')">Rest / sleep</span>
+          <span class="pill pill-sage" onclick="selectPill(this,'need')">Physical comfort</span>
+          <span class="pill pill-sage" onclick="selectPill(this,'need')">Distraction</span>
+          <span class="pill pill-sage" onclick="selectPill(this,'need')">Connection</span>
+          <span class="pill pill-sage" onclick="selectPill(this,'need')">A break</span>
+          <span class="pill pill-sage" onclick="selectPill(this,'need')">To feel in control</span>
+          <span class="pill pill-sage" onclick="selectPill(this,'need')">Actual food</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Choose an action</h3>
+        <div style="display:flex; flex-direction:column; gap:8px;" id="action-list">
+          <button class="btn btn-soft" style="justify-content:flex-start;" onclick="logUrgeResisted()">Drink a glass of water and wait 10 min</button>
+          <button class="btn btn-soft" style="justify-content:flex-start;" onclick="logUrgeResisted()">Step outside for 5 minutes of fresh air</button>
+          <button class="btn btn-soft" style="justify-content:flex-start;" onclick="logUrgeResisted()">Text or call someone</button>
+          <button class="btn btn-soft" style="justify-content:flex-start;" onclick="logUrgeResisted()">Write what I'm feeling in the journal</button>
+          <button class="btn btn-soft" style="justify-content:flex-start;" onclick="logUrgeResisted()">Stretch or move my body for 5 minutes</button>
+          <button class="btn btn-soft" style="justify-content:flex-start;" onclick="logUrgeResisted()">Eat — I'm genuinely hungry and that's fine</button>
+        </div>
+      </div>
+
+      <div id="urge-win" class="card" style="display:none; text-align:center; background:var(--sage-pale); border:1px solid var(--sage-light);">
+        <div style="font-family:'DM Serif Display',serif; font-size:1.4rem; color:var(--sage-dark); margin-bottom:0.5rem;">Urge navigated.</div>
+        <p style="font-size:0.88rem; color:var(--text-mid); line-height:1.6;">Every time you pause and choose, you're strengthening a new neural pathway. That's not small — that's literally how habits change.</p>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════ MEALS ══════════════════════════════ -->
+    <div id="view-meals" class="view">
+      <div class="page-title">Eating rhythm</div>
+      <div class="page-subtitle">Consistency matters more than perfection. Every meal is a win.</div>
+
+      <div class="card">
+        <h3>Today's eating structure</h3>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:1rem;">Regular meals prevent the physiological deprivation that makes urges much harder to manage.</p>
+        <div class="meal-timeline" id="meal-timeline">
+          <div class="meal-slot" onclick="logMeal(this,'Breakfast')"><div style="font-size:1.1rem;">☀</div><div>Breakfast</div></div>
+          <div class="meal-slot" onclick="logMeal(this,'Morning snack')"><div style="font-size:1.1rem;">◦</div><div>AM snack</div></div>
+          <div class="meal-slot" onclick="logMeal(this,'Lunch')"><div style="font-size:1.1rem;">☁</div><div>Lunch</div></div>
+          <div class="meal-slot" onclick="logMeal(this,'Afternoon snack')"><div style="font-size:1.1rem;">◦</div><div>PM snack</div></div>
+          <div class="meal-slot" onclick="logMeal(this,'Dinner')"><div style="font-size:1.1rem;">◗</div><div>Dinner</div></div>
+        </div>
+        <div id="meal-progress-text" style="font-size:0.82rem; color:var(--text-muted); margin-top:0.5rem;"></div>
+      </div>
+
+      <div class="card">
+        <h3>How hungry were you at this meal?</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;" id="hunger-before">
+          <span class="pill pill-sage" onclick="selectPill(this,'hunger-before')">Not at all</span>
+          <span class="pill pill-sage" onclick="selectPill(this,'hunger-before')">A little</span>
+          <span class="pill pill-sage" onclick="selectPill(this,'hunger-before')">Comfortably hungry</span>
+          <span class="pill pill-sage" onclick="selectPill(this,'hunger-before')">Very hungry</span>
+          <span class="pill pill-sage" onclick="selectPill(this,'hunger-before')">Ravenous</span>
+        </div>
+        <div class="divider"></div>
+        <h3>How did you feel after?</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;" id="hunger-after">
+          <span class="pill pill-blue" onclick="selectPill(this,'hunger-after')">Satisfied</span>
+          <span class="pill pill-blue" onclick="selectPill(this,'hunger-after')">Comfortably full</span>
+          <span class="pill pill-blue" onclick="selectPill(this,'hunger-after')">Overly full</span>
+          <span class="pill pill-blue" onclick="selectPill(this,'hunger-after')">Still hungry</span>
+          <span class="pill pill-blue" onclick="selectPill(this,'hunger-after')">Disconnected</span>
+        </div>
+      </div>
+
+      <div class="card" style="background:var(--sage-pale); border:none;">
+        <div style="font-size:0.78rem; color:var(--sage-dark); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.5rem;">Gentle reminder</div>
+        <p style="font-size:0.9rem; color:var(--text-mid); line-height:1.65;">If you've skipped meals earlier today, that's useful data — not a reason for shame. Your body is trying to balance. Eating now, even if not "scheduled", is always the right call.</p>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════ IDENTITY ══════════════════════════════ -->
+    <div id="view-identity" class="view">
+      <div class="page-title">Identity rewiring</div>
+      <div class="page-subtitle">Habits follow identity. Who you believe you are shapes every choice.</div>
+
+      <div class="affirmation-card" id="daily-affirmation">
+        <div class="affirmation-quote" id="affirmation-text"></div>
+        <div class="affirmation-sub">Today's identity anchor</div>
+        <button class="btn" style="background:rgba(255,255,255,0.2); color:white; border:1px solid rgba(255,255,255,0.3); margin-top:1rem;" onclick="refreshAffirmation()">New affirmation</button>
+      </div>
+
+      <div class="card">
+        <h3>Who am I becoming?</h3>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.75rem;">Your identity statement — write it in the present tense, as if it's already true.</p>
+        <textarea id="identity-statement" placeholder="e.g. I am someone who eats to nourish myself. I respond to stress with awareness, not automatic eating. I don't need to be perfect — I need to be consistent..."></textarea>
+        <button class="btn btn-primary" onclick="saveIdentity()">Save</button>
+      </div>
+
+      <div class="card">
+        <h3>Identity votes today</h3>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.75rem;">Every small action is a vote for who you're becoming. Log one.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:0.75rem;" id="identity-actions">
+          <span class="pill pill-sage" onclick="logIdentityAction(this)">Ate a meal when scheduled</span>
+          <span class="pill pill-sage" onclick="logIdentityAction(this)">Paused before eating</span>
+          <span class="pill pill-sage" onclick="logIdentityAction(this)">Named an emotion</span>
+          <span class="pill pill-sage" onclick="logIdentityAction(this)">Chose rest over scrolling</span>
+          <span class="pill pill-sage" onclick="logIdentityAction(this)">Navigated an urge</span>
+          <span class="pill pill-sage" onclick="logIdentityAction(this)">No all-or-nothing thinking</span>
+          <span class="pill pill-sage" onclick="logIdentityAction(this)">Completed a check-in</span>
+        </div>
+        <div id="identity-log" style="font-size:0.82rem; color:var(--sage-dark); min-height:20px;"></div>
+      </div>
+
+      <div class="card">
+        <h3>Future self reflection</h3>
+        <div style="background:var(--cream); border-radius:var(--radius-sm); padding:1rem; margin-bottom:0.75rem;">
+          <p style="font-size:1rem; color:var(--text-dark); font-style:italic; margin-bottom:0.5rem;">"What would the version of me who has figured this out do right now?"</p>
+          <p style="font-size:0.82rem; color:var(--text-muted);">Pause. Imagine her. Then act from that place, just for this moment.</p>
+        </div>
+        <textarea id="future-self-note" placeholder="What would she do right now..."></textarea>
+        <button class="btn btn-soft" onclick="saveFutureSelf()">Save this thought</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════ STRATEGIES ══════════════════════════════ -->
+    <div id="view-strategies" class="view">
+      <div class="page-title">If–then plans</div>
+      <div class="page-subtitle">Pre-decided responses remove willpower from the equation entirely.</div>
+
+      <div class="card">
+        <h3>Build a new plan</h3>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:0.75rem;">
+          <span style="font-size:0.85rem; color:var(--text-muted); white-space:nowrap;">If I feel...</span>
+          <select id="if-trigger" style="flex:1; min-width:140px; margin-bottom:0;">
+            <option>stressed after work</option>
+            <option>bored on a weekend</option>
+            <option>tired at night</option>
+            <option>anxious or overwhelmed</option>
+            <option>the urge to binge</option>
+            <option>like "I've already ruined it"</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:0.75rem;">
+          <span style="font-size:0.85rem; color:var(--text-muted); white-space:nowrap;">Then I will...</span>
+          <input type="text" id="then-action" placeholder="go for a 10 min walk, then eat dinner" style="flex:1; margin-bottom:0;">
+        </div>
+        <button class="btn btn-primary" onclick="addStrategy()">Add plan</button>
+      </div>
+
+      <div id="strategies-list"></div>
+    </div>
+
+    <!-- ══════════════════════════════ FOOD FREEDOM ══════════════════════════════ -->
+    <div id="view-fearfood" class="view">
+      <div class="page-title">Food freedom</div>
+      <div class="page-subtitle">No food is forbidden. Fear maintains the power. Gradual exposure removes it.</div>
+
+      <div class="card" style="background:var(--cream);">
+        <p style="font-size:0.9rem; color:var(--text-mid); line-height:1.7;">The "forbidden food" effect is real: labelling something off-limits makes it more powerful, not less. This ladder helps you reintroduce foods gradually, in a safe context, until the charge around them dissolves.</p>
+      </div>
+
+      <div class="card">
+        <h3>Exposure ladder</h3>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:1rem;">Start easy. The goal isn't to eat the food — it's to prove to your nervous system that you can be near it and stay regulated.</p>
+        <div id="fear-ladder">
+          <div class="ladder-item" onclick="toggleLadder(this)">
+            <div class="ladder-level level-easy">1</div>
+            <div>
+              <div style="font-weight:500; font-size:0.9rem;">Add a "treat" food to the shopping list without buying it</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">Easy · normalise the idea</div>
+            </div>
+          </div>
+          <div class="ladder-item" onclick="toggleLadder(this)">
+            <div class="ladder-level level-easy">2</div>
+            <div>
+              <div style="font-weight:500; font-size:0.9rem;">Buy a small amount of a fear food, keep it visible at home</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">Easy-medium · reduce avoidance</div>
+            </div>
+          </div>
+          <div class="ladder-item" onclick="toggleLadder(this)">
+            <div class="ladder-level level-med">3</div>
+            <div>
+              <div style="font-weight:500; font-size:0.9rem;">Eat one portion of the food as part of a meal, sitting down</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">Medium · mindful exposure</div>
+            </div>
+          </div>
+          <div class="ladder-item" onclick="toggleLadder(this)">
+            <div class="ladder-level level-med">4</div>
+            <div>
+              <div style="font-weight:500; font-size:0.9rem;">Eat the food with another person, in a social context</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">Medium · social normalisation</div>
+            </div>
+          </div>
+          <div class="ladder-item" onclick="toggleLadder(this)">
+            <div class="ladder-level level-hard">5</div>
+            <div>
+              <div style="font-weight:500; font-size:0.9rem;">Have the food available at home without restriction rules</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">Challenging · full neutrality</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Add a specific fear food</h3>
+        <input type="text" id="fear-food-input" placeholder="e.g. chocolate, crisps, pasta...">
+        <label>What thought comes up when you think about eating it freely?</label>
+        <textarea id="fear-food-thought" placeholder="I'm afraid that if I eat it I'll..."></textarea>
+        <button class="btn btn-primary" onclick="addFearFood()">Add to my list</button>
+        <div id="fear-food-list" style="margin-top:0.75rem;"></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════ NERVOUS SYSTEM ══════════════════════════════ -->
+    <div id="view-nervous" class="view">
+      <div class="page-title">Nervous system resets</div>
+      <div class="page-subtitle">Binge urges often live in a dysregulated body. Regulation is the intervention.</div>
+
+      <div class="card">
+        <h3>Morning anchor (2 min)</h3>
+        <div class="insight-row">
+          <div class="insight-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg></div>
+          <div class="insight-text">Before reaching for your phone: 3 slow breaths. Name one thing you can see, hear, and feel. Set one small intention for the morning.</div>
+        </div>
+        <button class="btn btn-soft" onclick="markReset('morning')">Done today</button>
+      </div>
+
+      <div class="card">
+        <h3>Midday reset (3 min)</h3>
+        <div class="insight-row">
+          <div class="insight-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+          <div class="insight-text">Step away from the screen. Walk outside if possible. Notice how your body feels — shoulders, jaw, stomach. This 3-minute break prevents afternoon depletion.</div>
+        </div>
+        <button class="btn btn-soft" onclick="markReset('midday')">Done today</button>
+      </div>
+
+      <div class="card">
+        <h3>Evening wind-down (5 min)</h3>
+        <div class="insight-row">
+          <div class="insight-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/></svg></div>
+          <div class="insight-text">Evening is high-risk for urges because tiredness and mental depletion lower resistance. Do a body scan, turn off screens 30 min early, prepare tomorrow's first meal.</div>
+        </div>
+        <button class="btn btn-soft" onclick="markReset('evening')">Done today</button>
+      </div>
+
+      <div class="card">
+        <h3>5-4-3-2-1 Grounding</h3>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.75rem;">Use when the urge feels urgent or overwhelming. Works by activating the prefrontal cortex.</p>
+        <div id="grounding-steps" style="counter-reset:step;">
+          <div class="insight-row"><div class="insight-icon" style="background:var(--sage-pale);color:var(--sage-dark);font-weight:500;font-size:0.82rem;">5</div><div class="insight-text">Name <strong>5 things you can see</strong> around you right now.</div></div>
+          <div class="insight-row"><div class="insight-icon" style="background:var(--sage-pale);color:var(--sage-dark);font-weight:500;font-size:0.82rem;">4</div><div class="insight-text">Notice <strong>4 things you can touch</strong> — feel their texture.</div></div>
+          <div class="insight-row"><div class="insight-icon" style="background:var(--sage-pale);color:var(--sage-dark);font-weight:500;font-size:0.82rem;">3</div><div class="insight-text">Listen for <strong>3 things you can hear</strong>.</div></div>
+          <div class="insight-row"><div class="insight-icon" style="background:var(--sage-pale);color:var(--sage-dark);font-weight:500;font-size:0.82rem;">2</div><div class="insight-text">Find <strong>2 things you can smell</strong>.</div></div>
+          <div class="insight-row"><div class="insight-icon" style="background:var(--sage-pale);color:var(--sage-dark);font-weight:500;font-size:0.82rem;">1</div><div class="insight-text">Identify <strong>1 thing you can taste</strong>.</div></div>
+        </div>
+      </div>
+
+      <div id="reset-log" class="card" style="display:none;">
+        <h3>Today's resets</h3>
+        <div id="reset-items"></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════ JOURNAL ══════════════════════════════ -->
+    <div id="view-journal" class="view">
+      <div class="page-title">Micro journal</div>
+      <div class="page-subtitle">Short, honest, no pressure. You're building self-knowledge.</div>
+
+      <div class="card">
+        <h3>What happened?</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:0.75rem;" id="journal-type">
+          <span class="pill pill-sage" onclick="selectPill(this,'journal-type')">Urge</span>
+          <span class="pill pill-sage" onclick="selectPill(this,'journal-type')">Binge</span>
+          <span class="pill pill-sage" onclick="selectPill(this,'journal-type')">Win</span>
+          <span class="pill pill-sage" onclick="selectPill(this,'journal-type')">Pattern noticed</span>
+          <span class="pill pill-sage" onclick="selectPill(this,'journal-type')">Emotion</span>
+          <span class="pill pill-sage" onclick="selectPill(this,'journal-type')">Reflection</span>
+        </div>
+        <textarea id="journal-entry" placeholder="What was happening? What were you feeling? What did you do?..."></textarea>
+        <label>What did you need?</label>
+        <input type="text" id="journal-need" placeholder="Rest, connection, a break from thinking...">
+        <button class="btn btn-primary" onclick="saveJournalEntry()">Save entry</button>
+      </div>
+
+      <div id="journal-entries"></div>
+    </div>
+
+    <!-- ══════════════════════════════ PROGRESS ══════════════════════════════ -->
+    <div id="view-progress" class="view">
+      <div class="page-title">Progress</div>
+      <div class="page-subtitle">You're not tracking perfection — you're tracking a direction.</div>
+
+      <div class="card-grid">
+        <div class="stat-card">
+          <div class="stat-label">Check-in streak</div>
+          <div class="stat-value" id="prog-streak">0</div>
+          <div class="stat-sub">days</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Urges resisted</div>
+          <div class="stat-value" id="prog-urges">0</div>
+          <div class="stat-sub">total logged</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Journal entries</div>
+          <div class="stat-value" id="prog-journal">0</div>
+          <div class="stat-sub">total</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Identity votes</div>
+          <div class="stat-value" id="prog-identity">0</div>
+          <div class="stat-sub">this week</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Insight: sleep & urge correlation</h3>
+        <div id="sleep-insight" style="font-size:0.88rem; color:var(--text-mid); line-height:1.65;"></div>
+      </div>
+
+      <div class="card">
+        <h3>Weekly pattern</h3>
+        <div class="bar-chart" id="progress-chart"></div>
+        <p style="font-size:0.78rem; color:var(--text-muted); margin-top:0.5rem;">Check-ins completed per day this week</p>
+      </div>
+
+      <div class="card">
+        <h3>What's working</h3>
+        <div id="whats-working" style="font-size:0.88rem; color:var(--text-mid); line-height:1.7;"></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════ PLAYBOOK ══════════════════════════════ -->
+    <div id="view-playbook" class="view">
+      <div class="page-title">My playbook</div>
+      <div class="page-subtitle">Everything that works for you, compiled in one place.</div>
+
+      <div class="card" style="background:var(--sage-pale); border:1px solid var(--sage-light);">
+        <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.07em; color:var(--sage-dark); margin-bottom:0.5rem;">My identity statement</div>
+        <p id="playbook-identity" style="font-size:0.95rem; color:var(--text-dark); font-style:italic; line-height:1.65;"></p>
+      </div>
+
+      <div class="card">
+        <h3>My known triggers</h3>
+        <div id="playbook-triggers" style="font-size:0.88rem; color:var(--text-mid); line-height:1.8;"></div>
+      </div>
+
+      <div class="card">
+        <h3>Strategies that work for me</h3>
+        <div id="playbook-strategies"></div>
+      </div>
+
+      <div class="card">
+        <h3>My if–then plans</h3>
+        <div id="playbook-ifthen"></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════ RECOVERY ══════════════════════════════ -->
+    <div id="view-recovery" class="view">
+      <div class="page-title">Recovery protocol</div>
+      <div class="page-subtitle">Something happened. This is the only thing that matters now: what next.</div>
+
+      <div class="card" style="border-left:4px solid var(--sage);">
+        <div style="font-family:'DM Serif Display',serif; font-size:1.2rem; color:var(--text-dark); margin-bottom:0.75rem;">First: you are okay.</div>
+        <p style="font-size:0.9rem; color:var(--text-mid); line-height:1.7;">One episode doesn't define your progress. The research is clear: how you respond <em>after</em> a binge matters far more than the binge itself. Restriction, guilt, and punishment make the next episode more likely — not less.</p>
+      </div>
+
+      <div class="card">
+        <h3>The next 30 minutes</h3>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--sage-pale);font-weight:500;font-size:0.82rem;color:var(--sage-dark);">1</div>
+          <div class="insight-text"><strong>Don't compensate.</strong> No skipping the next meal, no extra exercise to "make up" for it. This breaks the compensation loop that feeds the binge cycle.</div>
+        </div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--sage-pale);font-weight:500;font-size:0.82rem;color:var(--sage-dark);">2</div>
+          <div class="insight-text"><strong>Get comfortable.</strong> Lie down, drink water, breathe slowly. Your body is doing its job. This is not a crisis.</div>
+        </div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--sage-pale);font-weight:500;font-size:0.82rem;color:var(--sage-dark);">3</div>
+          <div class="insight-text"><strong>Notice without judgment.</strong> What was happening before? Not to punish yourself — to learn. There's data here.</div>
+        </div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--sage-pale);font-weight:500;font-size:0.82rem;color:var(--sage-dark);">4</div>
+          <div class="insight-text"><strong>Your next meal stays on schedule.</strong> Skipping it guarantees more restriction → more urges. Eat when you're next hungry — full stop.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Reflect when you're ready</h3>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.75rem;">Not now if you're still activated. Return to this when you feel calm.</p>
+        <label>What was happening in the hours before?</label>
+        <textarea id="recovery-before" placeholder="Stress, tiredness, skipped meals, emotional state..."></textarea>
+        <label>What do you think you actually needed?</label>
+        <textarea id="recovery-need" placeholder="Rest, connection, a break, actually food..."></textarea>
+        <label>One thing to do differently next time</label>
+        <input type="text" id="recovery-different" placeholder="When I feel this way, I'll...">
+        <button class="btn btn-primary" onclick="saveRecovery()" style="margin-top:0.25rem;">Save this insight</button>
+      </div>
+
+      <div class="card" style="background:var(--amber-light); border:1px solid rgba(212,147,90,0.3);">
+        <div style="font-family:'DM Serif Display',serif; font-size:1rem; color:#7A4820; margin-bottom:0.5rem;">The "Monday restart" reframe</div>
+        <p style="font-size:0.87rem; color:#7A4820; line-height:1.65;">There is no "restart Monday". The restart is the next meal. The next hour. It's already available to you. The day is not ruined — a moment happened. That's all.</p>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- CRISIS OVERLAY -->
+<div id="crisis-overlay">
+  <div class="crisis-title">You're okay. Stay here with me.</div>
+  <p style="opacity:0.8; font-size:0.9rem; margin-bottom:1.5rem;">Let's move through this together, one step at a time.</p>
+  <div class="crisis-step">
+    <strong>1. Ground your body</strong><br>
+    Put both feet flat on the floor. Press down. Feel it. Take one slow breath in through your nose for 4 counts, hold 4, out for 6.
+  </div>
+  <div class="crisis-step">
+    <strong>2. Name what's happening</strong><br>
+    Say out loud or in your head: "I'm having a strong urge. This is temporary. I've navigated this before."
+  </div>
+  <div class="crisis-step">
+    <strong>3. Change your location</strong><br>
+    Move to a different room, or step outside for 60 seconds. A physical shift changes the mental state.
+  </div>
+  <div class="crisis-step">
+    <strong>4. Contact someone</strong><br>
+    Send a message to someone you trust. You don't have to explain. "Hey, can you talk?" is enough.
+  </div>
+  <div class="crisis-step">
+    <strong>5. If you eat, it's okay</strong><br>
+    No episode ends your progress. Your next choice is always available to you. Always.
+  </div>
+  <button class="btn crisis-close" onclick="closeCrisis()">I'm feeling steadier — close</button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  STATE — everything lives in localStorage
+// ═══════════════════════════════════════════════
+const S = {
+  get(k){ try{ return JSON.parse(localStorage.getItem('bloom_'+k)); }catch(e){ return null; } },
+  set(k,v){ localStorage.setItem('bloom_'+k, JSON.stringify(v)); },
+  push(k,v){ const a=S.get(k)||[]; a.push(v); S.set(k,a); },
+  inc(k){ S.set(k,(S.get(k)||0)+1); }
+};
+
+// ═══════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  const btns = document.querySelectorAll('.nav-item');
+  btns.forEach(b=>{ if(b.getAttribute('onclick')&&b.getAttribute('onclick').includes("'"+id+"'")) b.classList.add('active'); });
+  // run view-specific init
+  if(id==='home') initHome();
+  if(id==='progress') initProgress();
+  if(id==='playbook') initPlaybook();
+  if(id==='strategies') renderStrategies();
+  if(id==='journal') renderJournalEntries();
+  if(id==='identity') initIdentity();
+}
+
+// ═══════════════════════════════════════════════
+//  HOME
+// ═══════════════════════════════════════════════
+const coachMessages = [
+  "Consistency doesn't mean never stumbling. It means your response to stumbling gets steadier over time.",
+  "The goal isn't to stop all urges — it's to stop being scared of them. They're information, not commands.",
+  "High-performing people often need permission to be imperfect. Consider this yours.",
+  "Sleep deprivation reduces prefrontal cortex activity by up to 15%. When willpower fails, it's often biology, not weakness.",
+  "Every time you notice an urge without acting on it, you're literally rewiring your brain. That's not metaphor — that's neuroscience.",
+  "The restriction-binge cycle isn't a character flaw. It's a physiological response to deprivation. Eating enough is the intervention.",
+  "One off-plan moment doesn't undo all your progress. The 'ruined day' is a story, not a fact.",
+  "Your future self is shaped by what you do next — not by what just happened.",
+  "Being 80% consistent beats being 100% for two days then 0% for five. Always.",
+  "Your body is not your enemy. It's trying to keep you safe in the only way it knows how."
+];
+
+function initHome(){
+  const now = new Date();
+  const hour = now.getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('home-greeting').textContent = greeting;
+  document.getElementById('home-date').textContent = now.toLocaleDateString('en-IE',{weekday:'long',day:'numeric',month:'long'});
+
+  const msgs = S.get('coach_msgs_seen') || [];
+  const unseen = coachMessages.filter((_,i)=>!msgs.includes(i));
+  const pool = unseen.length ? unseen : coachMessages;
+  const idx = Math.floor(Math.random()*pool.length);
+  document.getElementById('coach-message').textContent = pool[idx];
+  if(unseen.length){ S.set('coach_msgs_seen',[...msgs,coachMessages.indexOf(pool[idx])]); }
+
+  document.getElementById('stat-streak').textContent = S.get('streak')||0;
+  document.getElementById('stat-urges').textContent = S.get('urges_resisted_week')||0;
+  document.getElementById('stat-meals').textContent = (S.get('meals_today')||[]).length;
+  document.getElementById('stat-identity').textContent = S.get('identity_week')||0;
+
+  const day = now.getDay(); // 0=Sun, 5=Fri, 6=Sat
+  const isWeekend = day===0||day===5||day===6;
+  document.getElementById('weekend-banner').style.display = isWeekend ? 'block' : 'none';
+
+  renderRisk(document.getElementById('risk-display'));
+  renderWeekChart();
+}
+
+function renderRisk(el){
+  const checkin = S.get('last_checkin');
+  if(!checkin){ el.innerHTML = ''; return; }
+  let score = 0;
+  if(checkin.sleep==='Under 5h') score+=3;
+  else if(checkin.sleep==='5–6h') score+=1.5;
+  if(checkin.stress==='High') score+=2;
+  else if(checkin.stress==='Overwhelming') score+=3;
+  if(checkin.urge>=7) score+=2;
+  else if(checkin.urge>=4) score+=1;
+  const day = new Date().getDay();
+  if(day===0||day===5||day===6) score+=1;
+
+  let level, cls;
+  if(score<3){ level='Low awareness needed'; cls='risk-low'; }
+  else if(score<6){ level='Worth being mindful'; cls='risk-medium'; }
+  else { level='Extra support day'; cls='risk-high'; }
+
+  el.innerHTML = `<span class="risk-badge ${cls}"><span class="risk-dot"></span>${level}</span>`;
+}
+
+function renderWeekChart(){
+  const days = ['M','T','W','T','F','S','S'];
+  const data = S.get('week_checkins') || [0,0,0,0,0,0,0];
+  const urges = S.get('week_urges') || [0,0,0,0,0,0,0];
+  const max = Math.max(...data,1);
+  const el = document.getElementById('week-chart');
+  if(!el) return;
+  el.innerHTML = days.map((d,i)=>`
+    <div class="bar-col">
+      <div class="bar" style="height:${Math.max(4,(data[i]/max)*80)}px;background:var(--sage);"></div>
+      ${urges[i]?`<div style="width:100%;height:6px;background:var(--amber-light);border:1px solid var(--amber);border-radius:2px;"></div>`:''}
+      <div class="bar-label">${d}</div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+//  CHECK-IN
+// ═══════════════════════════════════════════════
+function submitCheckin(){
+  const emotion = document.querySelector('#emotion-grid .selected')?.textContent||'';
+  const hunger = parseInt(document.getElementById('hunger-slider').value);
+  const urge = parseInt(document.getElementById('urge-slider').value);
+  const sleep = document.querySelector('[id="sleep-options"] .selected')?.textContent||'';
+  const stress = document.querySelector('[id="stress-options"] .selected')?.textContent||'';
+  const notes = document.getElementById('checkin-notes').value;
+
+  const checkin = { emotion, hunger, urge, sleep, stress, notes, date: new Date().toISOString() };
+  S.set('last_checkin', checkin);
+  S.push('checkins', checkin);
+
+  // update streak
+  const lastDate = S.get('last_checkin_date');
+  const today = new Date().toDateString();
+  if(lastDate!==today){
+    S.set('streak',(S.get('streak')||0)+1);
+    S.set('last_checkin_date',today);
+  }
+
+  // log to week
+  const weekCheckins = S.get('week_checkins')||[0,0,0,0,0,0,0];
+  const dayIdx = (new Date().getDay()+6)%7;
+  weekCheckins[dayIdx] = (weekCheckins[dayIdx]||0)+1;
+  S.set('week_checkins',weekCheckins);
+
+  const fb = document.getElementById('checkin-feedback');
+  fb.style.display='block';
+  document.getElementById('risk-result').innerHTML = '';
+  renderRisk(document.getElementById('risk-result'));
+
+  const advice = getAdvice(checkin);
+  document.getElementById('checkin-advice').textContent = advice;
+  fb.scrollIntoView({behavior:'smooth'});
+}
+
+function getAdvice(c){
+  const advices = [];
+  if(c.sleep==='Under 5h'||c.sleep==='5–6h') advices.push("Sleep deprivation significantly increases urge intensity — this is physiological, not willpower. Try to rest during the day and protect tonight's sleep.");
+  if(c.stress==='High'||c.stress==='Overwhelming') advices.push("High stress activates the same brain circuits as hunger. A 5-minute nervous system reset now will help more than you might expect.");
+  if(c.urge>=7) advices.push("A high urge right now is a signal, not a command. What do you actually need in this moment?");
+  if(c.emotion==='Tired'||c.emotion==='Numb') advices.push("Tiredness and emotional numbness are common binge triggers. Rest is a legitimate need — not a weakness.");
+  if(advices.length===0) advices.push("You're in a good state today. This is a great time to do something that reinforces your identity — a small act that aligns with who you're becoming.");
+  return advices[0];
+}
+
+// ═══════════════════════════════════════════════
+//  URGE INTERRUPT
+// ═══════════════════════════════════════════════
+let breathCycle = null;
+function startBreathing(){
+  const circle = document.getElementById('breathe-circle');
+  const instr = document.getElementById('breathe-instruction');
+  const timer = document.getElementById('breathe-timer');
+  if(breathCycle){ clearTimeout(breathCycle); breathCycle=null; circle.className=''; instr.textContent=''; timer.textContent=''; circle.textContent='Tap to start'; return; }
+
+  let cycles=0;
+  function run(){
+    circle.textContent='Breathe in';
+    circle.className='inhale';
+    instr.textContent='Inhale slowly... 4 counts';
+    breathCycle=setTimeout(()=>{
+      circle.textContent='Hold';
+      circle.className='';
+      instr.textContent='Hold... 4 counts';
+      breathCycle=setTimeout(()=>{
+        circle.textContent='Breathe out';
+        circle.className='exhale';
+        instr.textContent='Exhale slowly... 8 counts';
+        breathCycle=setTimeout(()=>{
+          cycles++;
+          timer.textContent=`Cycle ${cycles} of 4 complete`;
+          if(cycles<4) run();
+          else{ circle.textContent='Done'; circle.className=''; instr.textContent='Well done. Notice how you feel.'; breathCycle=null; }
+        },8000);
+      },4000);
+    },4000);
+  }
+  run();
+}
+
+function logUrgeResisted(){
+  S.inc('urges_resisted');
+  S.inc('urges_resisted_week');
+  const weekUrges = S.get('week_urges')||[0,0,0,0,0,0,0];
+  const dayIdx = (new Date().getDay()+6)%7;
+  weekUrges[dayIdx]=(weekUrges[dayIdx]||0)+1;
+  S.set('week_urges',weekUrges);
+  document.getElementById('urge-win').style.display='block';
+  document.getElementById('urge-win').scrollIntoView({behavior:'smooth'});
+}
+
+// ═══════════════════════════════════════════════
+//  MEALS
+// ═══════════════════════════════════════════════
+function logMeal(el, name){
+  el.classList.toggle('logged');
+  const meals = S.get('meals_today')||[];
+  const idx = meals.indexOf(name);
+  if(idx===-1) meals.push(name); else meals.splice(idx,1);
+  S.set('meals_today',meals);
+  const count = meals.length;
+  document.getElementById('meal-progress-text').textContent =
+    count===0 ? 'No meals logged yet today' :
+    count===5 ? 'All 5 eating moments logged — great rhythm today.' :
+    `${count} of 5 eating moments logged`;
+}
+
+// ═══════════════════════════════════════════════
+//  IDENTITY
+// ═══════════════════════════════════════════════
+const affirmations = [
+  "I am someone who responds to difficulty with curiosity, not punishment.",
+  "I nourish my body with consistency, not perfection.",
+  "I am building a relationship with food that is calm, free, and sustainable.",
+  "I trust my body's signals. I eat when I'm hungry. I rest when I'm tired.",
+  "I am not defined by any single moment. I am defined by my direction.",
+  "I approach myself with the same patience I'd offer a close friend.",
+  "Control doesn't come from restriction — it comes from trust.",
+  "I am becoming someone who feels safe around food.",
+  "Strength shows up in the quiet moments when I choose what's actually good for me.",
+  "I release the all-or-nothing story. Every moment is a fresh start."
+];
+
+function initIdentity(){
+  refreshAffirmation();
+  const saved = S.get('identity_statement');
+  if(saved) document.getElementById('identity-statement').value = saved;
+}
+
+function refreshAffirmation(){
+  const idx = Math.floor(Math.random()*affirmations.length);
+  document.getElementById('affirmation-text').textContent = affirmations[idx];
+}
+
+function saveIdentity(){
+  const val = document.getElementById('identity-statement').value.trim();
+  if(val){ S.set('identity_statement',val); alert('Saved.'); }
+}
+
+function logIdentityAction(el){
+  el.classList.add('selected');
+  S.inc('identity_week');
+  const log = document.getElementById('identity-log');
+  log.textContent = `+1 identity vote: "${el.textContent}"`;
+  setTimeout(()=>el.classList.remove('selected'),1500);
+}
+
+function saveFutureSelf(){
+  const val = document.getElementById('future-self-note').value.trim();
+  if(val){ S.push('future_self_notes',{text:val,date:new Date().toISOString()}); alert('Saved to your playbook.'); }
+}
+
+// ═══════════════════════════════════════════════
+//  STRATEGIES
+// ═══════════════════════════════════════════════
+function addStrategy(){
+  const trigger = document.getElementById('if-trigger').value;
+  const action = document.getElementById('then-action').value.trim();
+  if(!action) return;
+  S.push('strategies',{trigger,action,date:new Date().toISOString()});
+  document.getElementById('then-action').value='';
+  renderStrategies();
+}
+
+function renderStrategies(){
+  const list = S.get('strategies')||[];
+  const el = document.getElementById('strategies-list');
+  if(!list.length){
+    el.innerHTML='<div class="card" style="color:var(--text-muted);font-size:0.88rem;">No plans yet. The most important one to start with: what will you do when you notice a weekend evening urge?</div>';
+    return;
+  }
+  el.innerHTML = list.map((s,i)=>`
+    <div class="strategy-card">
+      <div class="strategy-if">If I feel...</div>
+      <div style="font-weight:500;color:var(--text-dark);margin-bottom:0.5rem;">${s.trigger}</div>
+      <div class="strategy-if">Then I will...</div>
+      <div class="strategy-then">${s.action}</div>
+      <button onclick="removeStrategy(${i})" style="margin-top:0.75rem;font-size:0.75rem;color:var(--text-muted);background:none;border:none;cursor:pointer;">Remove</button>
+    </div>`).join('');
+}
+
+function removeStrategy(i){
+  const list=S.get('strategies')||[];
+  list.splice(i,1);
+  S.set('strategies',list);
+  renderStrategies();
+}
+
+// ═══════════════════════════════════════════════
+//  FOOD FREEDOM
+// ═══════════════════════════════════════════════
+function toggleLadder(el){
+  el.classList.toggle('done');
+  const label = el.querySelector('div>div:first-child');
+  if(el.classList.contains('done')) label.style.textDecoration='line-through';
+  else label.style.textDecoration='none';
+}
+
+function addFearFood(){
+  const food = document.getElementById('fear-food-input').value.trim();
+  const thought = document.getElementById('fear-food-thought').value.trim();
+  if(!food) return;
+  S.push('fear_foods',{food,thought,date:new Date().toISOString()});
+  document.getElementById('fear-food-input').value='';
+  document.getElementById('fear-food-thought').value='';
+  renderFearFoods();
+}
+
+function renderFearFoods(){
+  const list=S.get('fear_foods')||[];
+  const el=document.getElementById('fear-food-list');
+  el.innerHTML=list.map(f=>`
+    <div style="padding:0.6rem 0.9rem;background:var(--cream);border-radius:var(--radius-sm);margin-bottom:6px;font-size:0.85rem;">
+      <strong>${f.food}</strong>${f.thought?`<span style="color:var(--text-muted);"> — ${f.thought}</span>`:''}
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+//  NERVOUS SYSTEM
+// ═══════════════════════════════════════════════
+function markReset(type){
+  const resets = S.get('resets_today')||[];
+  if(!resets.includes(type)) resets.push(type);
+  S.set('resets_today',resets);
+  const el=document.getElementById('reset-log');
+  const items=document.getElementById('reset-items');
+  el.style.display='block';
+  const labels={'morning':'Morning anchor','midday':'Midday reset','evening':'Evening wind-down'};
+  items.innerHTML=resets.map(r=>`<div style="padding:0.5rem 0;border-bottom:1px solid var(--cream-dark);font-size:0.88rem;color:var(--sage-dark);">✓ ${labels[r]||r}</div>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+//  JOURNAL
+// ═══════════════════════════════════════════════
+function saveJournalEntry(){
+  const type=document.querySelector('[id="journal-type"] .selected')?.textContent||'Note';
+  const text=document.getElementById('journal-entry').value.trim();
+  const need=document.getElementById('journal-need').value.trim();
+  if(!text) return;
+  S.push('journal',{type,text,need,date:new Date().toISOString()});
+  document.getElementById('journal-entry').value='';
+  document.getElementById('journal-need').value='';
+  renderJournalEntries();
+}
+
+function renderJournalEntries(){
+  const entries=(S.get('journal')||[]).slice().reverse();
+  const el=document.getElementById('journal-entries');
+  if(!entries.length){ el.innerHTML='<div class="card" style="color:var(--text-muted);font-size:0.88rem;">No entries yet. Even a single sentence of self-observation has value.</div>'; return; }
+  el.innerHTML=entries.slice(0,10).map(e=>`
+    <div class="card journal-entry" style="border-left-color:var(--sage);">
+      <div class="journal-date">${new Date(e.date).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'})} · ${e.type}</div>
+      <div class="journal-text">${e.text}</div>
+      ${e.need?`<div style="font-size:0.78rem;color:var(--sage-dark);margin-top:0.4rem;">Needed: ${e.need}</div>`:''}
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+//  PROGRESS
+// ═══════════════════════════════════════════════
+function initProgress(){
+  document.getElementById('prog-streak').textContent=S.get('streak')||0;
+  document.getElementById('prog-urges').textContent=S.get('urges_resisted')||0;
+  document.getElementById('prog-journal').textContent=(S.get('journal')||[]).length;
+  document.getElementById('prog-identity').textContent=S.get('identity_week')||0;
+
+  const checkins=S.get('checkins')||[];
+  const sleepUrge=checkins.filter(c=>(c.sleep==='Under 5h'||c.sleep==='5–6h')&&c.urge>=6);
+  const insight=document.getElementById('sleep-insight');
+  if(checkins.length<3){
+    insight.textContent='Complete a few more check-ins to see patterns emerge.';
+  } else if(sleepUrge.length>0){
+    insight.innerHTML=`<strong>Pattern noticed:</strong> On ${sleepUrge.length} of your check-in days, low sleep and a higher urge score appeared together. This is one of the strongest known drivers of the binge cycle — protecting sleep is one of the highest-leverage things you can do.`;
+  } else {
+    insight.textContent='No strong sleep-urge correlation yet in your data. Keep logging — patterns take a few weeks to emerge clearly.';
+  }
+
+  const data=S.get('week_checkins')||[0,0,0,0,0,0,0];
+  const days=['M','T','W','T','F','S','S'];
+  const max=Math.max(...data,1);
+  const el=document.getElementById('progress-chart');
+  el.innerHTML=days.map((d,i)=>`
+    <div class="bar-col">
+      <div class="bar" style="height:${Math.max(4,(data[i]/max)*80)}px;background:var(--sage);"></div>
+      <div class="bar-label">${d}</div>
+    </div>`).join('');
+
+  const streak=S.get('streak')||0;
+  const working=document.getElementById('whats-working');
+  const wws=[];
+  if(streak>=3) wws.push(`You've checked in ${streak} days in a row — this habit of self-awareness is the foundation of everything.`);
+  if((S.get('urges_resisted')||0)>0) wws.push(`You've navigated ${S.get('urges_resisted')} urges without acting automatically.`);
+  if((S.get('strategies')||[]).length>0) wws.push(`You have ${(S.get('strategies')||[]).length} if–then plans ready when you need them.`);
+  if((S.get('journal')||[]).length>0) wws.push(`${(S.get('journal')||[]).length} journal entries — you're building genuine self-knowledge.`);
+  working.innerHTML=wws.length ? wws.map(w=>`<div class="insight-row"><div class="insight-icon" style="background:var(--sage-pale);color:var(--sage-dark);">✓</div><div class="insight-text">${w}</div></div>`).join('') : '<p style="color:var(--text-muted);font-size:0.88rem;">Start using the app and your wins will appear here.</p>';
+}
+
+// ═══════════════════════════════════════════════
+//  PLAYBOOK
+// ═══════════════════════════════════════════════
+function initPlaybook(){
+  const identity=S.get('identity_statement');
+  document.getElementById('playbook-identity').textContent=identity||'Not set yet — add yours in the Identity section.';
+
+  const journal=S.get('journal')||[];
+  const triggers=[...new Set(journal.filter(e=>e.need).map(e=>e.need))];
+  document.getElementById('playbook-triggers').innerHTML=triggers.length
+    ? triggers.map(t=>`<span class="pill pill-amber" style="margin:3px;">${t}</span>`).join('')
+    : '<span style="color:var(--text-muted);">Log journal entries with needs to build this.</span>';
+
+  const future=S.get('future_self_notes')||[];
+  document.getElementById('playbook-strategies').innerHTML=future.length
+    ? future.slice(-3).map(f=>`<div class="journal-entry" style="border-left:3px solid var(--amber-light);">
+        <div class="journal-date">${new Date(f.date).toLocaleDateString()}</div>
+        <div class="journal-text">${f.text}</div></div>`).join('')
+    : '<span style="color:var(--text-muted);font-size:0.88rem;">Add future self reflections in the Identity section.</span>';
+
+  const strats=S.get('strategies')||[];
+  document.getElementById('playbook-ifthen').innerHTML=strats.length
+    ? strats.map(s=>`<div class="strategy-card"><div class="strategy-if">If</div><div style="font-weight:500;font-size:0.88rem;">${s.trigger}</div><div class="strategy-if" style="margin-top:0.4rem;">Then</div><div class="strategy-then">${s.action}</div></div>`).join('')
+    : '<span style="color:var(--text-muted);font-size:0.88rem;">Build if–then plans to see them here.</span>';
+}
+
+// ═══════════════════════════════════════════════
+//  RECOVERY
+// ═══════════════════════════════════════════════
+function saveRecovery(){
+  const rec={
+    before:document.getElementById('recovery-before').value.trim(),
+    need:document.getElementById('recovery-need').value.trim(),
+    different:document.getElementById('recovery-different').value.trim(),
+    date:new Date().toISOString()
+  };
+  S.push('recoveries',rec);
+  S.push('journal',{type:'Recovery',text:`Trigger: ${rec.before}. Needed: ${rec.need}. Next time: ${rec.different}`,need:rec.need,date:rec.date});
+  alert('Insight saved to your journal and playbook.');
+}
+
+// ═══════════════════════════════════════════════
+//  CRISIS
+// ═══════════════════════════════════════════════
+function openCrisis(){ document.getElementById('crisis-overlay').classList.add('open'); }
+function closeCrisis(){ document.getElementById('crisis-overlay').classList.remove('open'); }
+
+// ═══════════════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════════════
+function selectEmotion(el){
+  document.querySelectorAll('.emotion-btn').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function selectPill(el,group){
+  document.querySelectorAll(`[id="${group}-options"] .pill, [id="${group}"] .pill`).forEach(p=>p.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function updateSlider(id,sliderId){
+  const val=document.getElementById(sliderId).value;
+  document.getElementById(id+'-display').textContent=val;
+}
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  initHome();
+  renderFearFoods();
+});
+</script>
+</body>
+</html>
